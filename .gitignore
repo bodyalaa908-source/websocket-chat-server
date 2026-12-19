@@ -1,0 +1,23 @@
+# build output
+build/
+build-*/
+out/
+cmake-build-*/
+*.exe
+*.obj
+*.o
+*.a
+*.pdb
+*.ilk
+# logs
+*.log
+# python
+__pycache__/
+*.pyc
+.venv/
+# editors
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json

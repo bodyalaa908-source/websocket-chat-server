@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> Accepted: accept()
+  Accepted --> Handshaking: client thread starts
+  Handshaking --> Connected: 101 sent
+  Handshaking --> Closing: bad request / timeout (5 s)
+  Connected --> LoggedIn: login ok
+  LoggedIn --> LoggedIn: join / leave / msg / pm
+  Connected --> Closing: protocol error / close frame / idle 45 s
+  LoggedIn --> Closing: close frame / error / flood kick / shutdown
+  Closing --> [*]: leave rooms, unregister, FIN, drain, closesocket, release

@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph Clients
+    GUI["GUI client<br/>Python + Tkinter"]
+    TST["Test / load tools<br/>Python websocket-client"]
+  end
+  GUI -- "WebSocket RFC 6455<br/>TCP port 9001" --> ACC
+  TST -- "WebSocket RFC 6455" --> ACC
+  subgraph SRV["C server (Winsock2, Windows threads)"]
+    direction TB
+    MAIN["main.c<br/>options, Ctrl+C, console"] --> ACC
+    ACC["server.c<br/>accept loop (select)<br/>client cap, shutdown"]
+    ACC -- "one thread per client" --> CLI
+    CLI["client.c<br/>client_t, registry,<br/>ref counting, thread loop"]
+    CLI --> WS["websocket.c<br/>handshake, frames,<br/>ping/pong/close, UTF-8"]
+    CLI --> MSG["message.c<br/>JSON parse/build,<br/>validation, commands"]
+    MSG --> ROOM["room.c<br/>rooms, membership,<br/>broadcast, history"]
+    MSG --> RL["ratelimit.c<br/>token bucket"]
+    ROOM --> CLI
+    WS --> SOCK["socket.c<br/>send_all / recv_exact"]
+    WS --> HASH["sha1.c + base64.c"]
+    CLI --> LOG["logger.c"]
+  end

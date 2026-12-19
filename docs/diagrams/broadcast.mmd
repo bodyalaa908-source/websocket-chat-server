@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant A as Client thread A
+  participant R as room.c (room lock)
+  participant B as Client B (retained)
+  participant C as Client C (retained)
+  A->>A: ws_read_message -> text frame
+  A->>A: msg_handle: token bucket, parse, validate
+  A->>R: room_post(A, "general", text)
+  activate R
+  R->>R: lock, check membership, history_push
+  R->>R: snapshot = members, client_retain() each
+  R->>R: unlock
+  deactivate R
+  R->>B: client_send_text (B.send_lock)
+  R->>C: client_send_text (C.send_lock)
+  R->>R: client_release() each

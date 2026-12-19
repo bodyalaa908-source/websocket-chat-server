@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph T0["main thread"]
+    A["accept loop<br/>select(500 ms) + accept()"]
+  end
+  subgraph TC["console thread"]
+    Q["reads stdin: quit / clients / rooms<br/>Ctrl+C handler thread (Windows)"]
+  end
+  subgraph T1["client thread #1"]
+    L1["ws_read_message()<br/>msg_handle()"]
+  end
+  subgraph T2["client thread #2"]
+    L2["ws_read_message()<br/>msg_handle()"]
+  end
+  Q -- "server_request_stop()" --> A
+  A -- "CreateThread" --> T1
+  A -- "CreateThread" --> T2
+  L1 -- "room_post()" --> R[("room table<br/>room lock")]
+  L2 -- "room_post()" --> R
+  R -- "snapshot (retained clients)<br/>then send OUTSIDE the lock" --> S1["client #1 send_lock"]
+  R --> S2["client #2 send_lock"]

@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server (ws_handshake)
+  C->>S: GET /chat HTTP/1.1<br/>Upgrade: websocket<br/>Connection: Upgrade<br/>Sec-WebSocket-Key: K<br/>Sec-WebSocket-Version: 13
+  Note over S: validate method, version 13,<br/>headers, key = 24 base64 chars
+  Note over S: accept = base64( SHA-1( K + GUID ) )
+  S-->>C: HTTP/1.1 101 Switching Protocols<br/>Upgrade: websocket<br/>Connection: Upgrade<br/>Sec-WebSocket-Accept: accept
+  Note over C,S: from now on: WebSocket frames (client frames masked)
+  C->>S: text frame {"type":"login","user":"ali"}
+  S-->>C: text frame {"type":"login_ok","user":"ali"}
